@@ -1,12 +1,12 @@
 // PostToolUse hook: when a lesson's .quiz.json is written inside the lessons repo
-// (a folder with a `.lessons-repo` marker), validate it, rebuild index.html, then commit and push the lesson.
+// (a folder with a `.lessons-repo` marker), validate it, rebuild index.html and quizzes.json, then commit and push the lesson.
 // - Not a lesson quiz → exit 0, do nothing.
 // - Invalid quiz → exit 2: the errors are shown to Claude so it can fix the file.
 // - Git problems (offline, no remote…) → warn on stderr, exit 0. The next lesson will push both.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { collectLessons, findLessonsRoot, lessonIdFromPath, pagePathFor, readSubjectInfo, readSubjects, renderIndex, validateQuiz } from "./lessons-lib.mjs";
+import { collectLessons, findLessonsRoot, lessonIdFromPath, pagePathFor, readSubjectInfo, readSubjects, renderIndex, renderManifest, validateQuiz } from "./lessons-lib.mjs";
 
 function readStdin() {
   try { return JSON.parse(readFileSync(0, "utf8")); } catch { return null; }
@@ -44,11 +44,13 @@ if (errors.length) {
   process.exit(2);
 }
 
-// Rebuild the home page so it lists every lesson
+// Rebuild the home page and the quiz list (quizzes.json, read by apps) so they include every lesson
 const subjectInfo = readSubjectInfo(root);
-writeFileSync(join(root, "index.html"), renderIndex(collectLessons(root, Object.keys(subjectInfo)), subjectInfo));
+const lessons = collectLessons(root, Object.keys(subjectInfo));
+writeFileSync(join(root, "index.html"), renderIndex(lessons, subjectInfo));
+writeFileSync(join(root, "quizzes.json"), renderManifest(lessons, subjectInfo));
 
-const files = [relative(root, pagePath), relative(root, quizPath), "index.html"];
+const files = [relative(root, pagePath), relative(root, quizPath), "index.html", "quizzes.json"];
 const isNew = git(root, "ls-files", "--error-unmatch", files[1]).status !== 0;
 git(root, "add", "--", ...files);
 if (git(root, "diff", "--cached", "--quiet").status === 0) {

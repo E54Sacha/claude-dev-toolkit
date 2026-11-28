@@ -65,3 +65,13 @@ test("quiz figures must be safe, self-contained SVG", () => {
   q.questions[0].figure = "<img src=x>";
   assert.match(validateQuiz(q, "cs/claude-code/skills", subjects).join(), /one inline <svg>/);
 });
+
+test("quizzes.json lists every quiz with the paths apps need", async () => {
+  const { renderManifest } = await import("../hooks/lessons-lib.mjs");
+  const lesson = { id: "cs/networking/tcp", title: "TCP", subject: "cs", topic: "networking", created: "2026-11-27", questions: 12 };
+  const manifest = JSON.parse(renderManifest([lesson], { cs: "Computer science" }));
+  assert.equal(manifest.version, 1);
+  assert.deepEqual(manifest.subjects, { cs: "Computer science" });
+  assert.deepEqual(manifest.quizzes, [{ ...lesson, quiz: "cs/networking/tcp.quiz.json", page: "cs/networking/tcp.html" }]);
+  assert.equal(renderManifest([lesson], { cs: "x" }), renderManifest([lesson], { cs: "x" })); // no timestamp: stable
+});

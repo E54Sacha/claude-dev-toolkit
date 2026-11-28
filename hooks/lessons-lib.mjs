@@ -115,6 +115,15 @@ export function collectLessons(root, subjects) {
   return lessons.sort((a, b) => a.id.localeCompare(b.id));
 }
 
+/**
+ * quizzes.json: the machine-readable list of every quiz, for apps that read the lessons site
+ * (like the Recall revision game). No timestamp, so it only changes when a lesson changes.
+ */
+export function renderManifest(lessons, subjectInfo) {
+  const quizzes = lessons.map((l) => ({ ...l, quiz: `${l.id}.quiz.json`, page: `${l.id}.html` }));
+  return JSON.stringify({ version: 1, subjects: subjectInfo, quizzes }, null, 2) + "\n";
+}
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
 const NAMES = { cs: "CS" };
 const pretty = (slug) => NAMES[slug] ?? slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());

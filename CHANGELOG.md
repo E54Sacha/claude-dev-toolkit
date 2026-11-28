@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **`quizzes.json` in the lessons repo:** `lessons-sync` now also writes the list of every quiz (title, subject, topic, number of questions, file paths), so apps can read your quizzes from the lessons site; first used by the Recall revision game.
+
 ## [0.3.0] - 2026-11-27
 
 ### Added
