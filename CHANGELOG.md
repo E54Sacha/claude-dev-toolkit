@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0] - 2026-11-30
 
 ### Added
 - **`generate-questions` skill:** writes quiz questions from a lesson, an article or a topic in the lessons quiz format, with a source on every question, and keeps only the ones the reviewer accepts (from the Recall revision game).
