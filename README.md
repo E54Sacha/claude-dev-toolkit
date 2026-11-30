@@ -26,6 +26,8 @@ Restart Claude Code. To use the `tutor` lessons, run `/claude-dev-toolkit:setup-
 |---|---|---|
 | 📘 **`scope-project`** skill | Turns a vague idea into a `REQUIREMENTS.md`: asks grouped questions, pushes back when the scope doesn't fit your time, then writes a day-by-day plan. | *"I have an idea for a website"* |
 | 🤖 **`tutor`** subagent | Teaches any topic, from your project's code to maths or chemistry, in a short illustrated web page with a quiz, and saves it to your lessons repo. | *"Explain how this works"*, *"teach me about matrices"* |
+| 📘 **`generate-questions`** skill | Writes quiz questions (true/false, multiple choice, fill in the blank) from a lesson, an article or a topic, with a source on every question, then has `question-reviewer` fact-check them and keeps only the ones that pass. | *"Generate 5 questions about black holes for the bank"* |
+| 🤖 **`question-reviewer`** subagent | Fact-checks quiz questions against their source (right answer key, exactly one right answer, plausible wrong choices) and writes a report with a verdict and reason per question, plus the rejection rate. | *"Review these questions"* (and always at the end of `generate-questions`) |
 | 📘 **`write-readme`** skill | Writes a portfolio-ready README from a template, using only what exists in the code, and asks before overwriting. | *"Write a README for this repo"* |
 | 📘 **`learning-log`** skill | Proposes what you learned in the session, and appends the entries you keep to `LEARNINGS.md`. | *"Let's wrap up, log what I learned"* |
 | 📘 **`interview-prep`** skill | Mock interview on your own project: 10 questions one at a time, each answer graded, then a score and topics to revise. | *"Test me on this project"* (add `harder` for mid-level) |

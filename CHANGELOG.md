@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- **`generate-questions` skill:** writes quiz questions from a lesson, an article or a topic in the lessons quiz format, with a source on every question, and keeps only the ones the reviewer accepts (from the Recall revision game).
+- **`question-reviewer` subagent:** fact-checks quiz questions against their source and writes a review report (verdict, problem and reason per question, rejection rate). Never fixes questions itself.
 - **`quizzes.json` in the lessons repo:** `lessons-sync` now also writes the list of every quiz (title, subject, topic, number of questions, file paths), so apps can read your quizzes from the lessons site; first used by the Recall revision game.
 
 ## [0.3.0] - 2026-11-27
