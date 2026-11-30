@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0] - 2026-11-30
 
 ### Added
 - **Edit guard hook:** stops shell commands that rewrite source code through a script (`sed -i`, `perl -pi`, inline `node`/`python` scripts writing a code file) and tells Claude to use the Edit or Write tool instead; scripts mangled escapes five times in one project. Data files (JSON, Markdown…) are not affected.
