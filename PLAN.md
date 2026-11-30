@@ -561,6 +561,8 @@ At the end of each project, run the **`retro` skill** (*"let's do a retro"*): it
 
 **v0.4.0 (released 2026-11-30):** `question-reviewer` subagent ✅ · `generate-questions` skill ✅ · `quizzes.json` from `lessons-sync` ✅ (Project 3, Recall).
 
+**v0.5.0 (in progress):** edit guard hook ✅ · scope-project polish slot ✅ · question pipeline hardening ✅ (Recall retro).
+
 | If… | Then add… |
 |---|---|
 | You typed the same instructions twice | A new skill, or a section in an existing one |

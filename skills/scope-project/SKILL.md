@@ -26,6 +26,7 @@ If an answer is vague ("make it nice", "some features"), ask one follow-up. Othe
 ## Phase 2: Challenge the scope
 
 1. Estimate each must-have in hours, assuming the user codes with an AI assistant. Add 20% for setup, deployment and the README.
+   - **Anything people will use (an app, a site, a game):** also add a **polish slot of about 15%**, placed before the last (ship) day. Trying the thing for real always brings change requests (layout, wording, "it feels empty here"); without this slot they push the plan back by a whole day. Say what it's for, so the user keeps their ideas for it.
 2. Compare the total with the time budget.
    - Over budget by more than 20%: say so plainly, show the numbers, and propose specific cuts (move features to nice-to-have, or pick simpler tech). Wait for the user's choice.
    - Under budget by more than 30%: say so, and suggest one nice-to-have that would make the project stand out.
@@ -41,6 +42,7 @@ Do not move to Phase 3 until the user agrees on the scope.
 3. Rules:
    - Write must-haves as things a user can do ("A visitor can filter projects by tag"), not as tech tasks.
    - Every day in the plan ends on something demoable.
+   - For an app, site or game: **Day 1 ends with the user trying it on the real target** (their phone, their browser), even if it does little, and the day before shipping is the **polish slot** from Phase 2 (fixes from that real use, listed as the user finds them).
    - Every definition-of-done item can be checked by someone else. Keep the README and deployment items only when they fit the "why" from Phase 1 (a learning exercise may need neither).
    - Use the user's answers, not your own ideas. If you add something they didn't ask for, put it in nice-to-have.
 4. Save it as `REQUIREMENTS.md` at the project root (the current working directory unless the user said otherwise).

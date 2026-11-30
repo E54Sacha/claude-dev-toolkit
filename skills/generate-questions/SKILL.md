@@ -49,6 +49,10 @@ Format of a bank file (same question format as the lessons repo, one entry per s
 
 Write the new questions to a **draft file** next to the target (`<target>.draft.json`), not into the target yet.
 
+**Check the format before the review.** Run the project's validator on the draft if it has one (e.g. `node scripts/validate-bank.mjs bank/<name>.draft.json`), otherwise check by hand: multiple-choice `answer` is the **index** of the right option (0-3), never its text; `true_false` answers are booleans; every fill-in-the-blank question contains `_____`. Fix format errors now: the reviewer judges facts, not JSON.
+
+**Many questions?** Split the work, but run **at most 3 agents at the same time** (writers or reviewers). More in parallel burns through usage limits and leaves half-finished drafts.
+
 ## Step 4: Review (mandatory)
 
 Delegate to the `question-reviewer` subagent with the draft path and a report path (`<target>.review.json`). Then:

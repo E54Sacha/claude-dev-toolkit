@@ -39,11 +39,16 @@ Each day ends on something you can demo.
 
 ### Day 1: {{theme}}
 - [ ] {{task}}
+- [ ] {{Apps, sites, games: try it on the real target (your phone, your browser), even if it does little}}
 - **Demo at the end of the day:** {{what works}}
 
 ### Day 2: {{theme}}
 - [ ] {{task}}
 - **Demo at the end of the day:** {{what works}}
+
+### Day {{N - 1}}: Polish (apps, sites, games only)
+- [ ] {{fixes and upgrades found by using it for real, added here as you find them}}
+- **Demo at the end of the day:** {{the same features, nicer to use}}
 
 ## Definition of done
 

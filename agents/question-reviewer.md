@@ -50,6 +50,6 @@ Write the report as JSON:
 }
 ```
 
-`problem` is one of: `wrong_key`, `two_right_answers`, `ambiguous`, `weak_distractors`, `not_in_source`, `wrong_explanation`, `gives_away`, `other` (empty for `accept`). For a bank file, use ids like `<quiz index>:<question id>`. `rejection_rate` counts `fix` and `reject` together divided by `reviewed`, rounded to 3 decimals.
+`problem` is one of: `wrong_key`, `two_right_answers`, `ambiguous`, `weak_distractors`, `not_in_source`, `wrong_explanation`, `gives_away`, `other` (empty for `accept`). For a bank file, use ids like `<quiz title>:<question id>` (e.g. `Chess:q1`), never a position: positions are easy to miscount, and the caller applies your verdicts by id. `rejection_rate` counts `fix` and `reject` together divided by `reviewed`, rounded to 3 decimals.
 
 Write only the report file. Then reply in 5 lines max: the counts, the rejection rate, and the 3 most important problems found.

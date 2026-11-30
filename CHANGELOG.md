@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Edit guard hook:** stops shell commands that rewrite source code through a script (`sed -i`, `perl -pi`, inline `node`/`python` scripts writing a code file) and tells Claude to use the Edit or Write tool instead; scripts mangled escapes five times in one project. Data files (JSON, Markdown…) are not affected.
+
+### Changed
+- **`scope-project`:** plans for apps, sites and games now end Day 1 with a test on the real target (your phone, your browser) and keep a polish slot (~15 % of the budget) before shipping, for the changes that real use always brings.
+- **`generate-questions`:** checks the draft's format with the project's validator before the review (multiple-choice answers are indexes, not text), and runs at most 3 agents at the same time.
+- **`question-reviewer`:** names bank questions by quiz title (`Chess:q1`) instead of by position, which could be miscounted.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
