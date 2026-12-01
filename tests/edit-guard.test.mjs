@@ -28,6 +28,8 @@ const ALLOWED = [
   "npx prettier --write src/app/play.tsx",
   "cat src/lib/feed.ts",
   "git add src/lib/feed.ts && git commit -m 'Fix feed.ts'",
+  // A script editing Markdown whose text mentions a code file (a false positive found on 2026-12-01).
+  "node - <<'EOF'\nconst fs=require('fs');const f='skills/x/SKILL.md';let s=fs.readFileSync(f,'utf8');s=s.replace('a','stage `web/src/content/site.ts` too');fs.writeFileSync(f,s);\nEOF",
 ];
 
 test("blocks scripted rewrites of source files", () => {

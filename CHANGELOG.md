@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- **`add-project-to-portfolio`:** knows the portfolio's new hero: asks whether a live project should be one of the featured tiles (and which one it replaces), sets where its tile leads (`heroLink`), and keeps the hero totals true (projects shipped, automated tests, recomputed from a per-project list).
+
+### Fixed
+- **Edit guard hook:** a script editing a Markdown file was blocked because its text mentioned a code file. For inline scripts, only a quoted string that is itself a code-file path now counts.
+
 ## [0.5.0] - 2026-11-30
 
 ### Added

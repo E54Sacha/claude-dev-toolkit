@@ -21,7 +21,14 @@ export function scriptedSourceEdit(command) {
   if (INLINE_SCRIPT.test(command) && WRITES_FILE.test(command)) {
     // A script may import code to use it (and only write JSON): module paths don't count as written files.
     const withoutImports = command.replace(/\b(?:import|require)\s*\(\s*(["'`])[^"'`]*\1\s*\)|\bfrom\s+(["'`])[^"'`]*\2/g, "");
-    return withoutImports.match(SOURCE_PATH)?.[0] ?? null;
+    // Only a quoted string that IS a path counts ('src/lib/bank.ts'), not a path mentioned inside longer text
+    // (a script editing a Markdown file may well talk about `site.ts`).
+    // Two separate passes, double then single quotes, so nested quotes ('require("fs")', "open('a.py')")
+    // never hide the path inside them.
+    const isSource = new RegExp(`^${SOURCE_PATH.source}$`, "i");
+    for (const quoted of [/"([^"\s]+)"/g, /'([^'\s]+)'/g]) {
+      for (const [, path] of withoutImports.matchAll(quoted)) if (isSource.test(path)) return path;
+    }
   }
   return null;
 }
