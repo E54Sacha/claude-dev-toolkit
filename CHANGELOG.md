@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.1] - 2026-12-01
 
 ### Changed
 - **`add-project-to-portfolio`:** knows the portfolio's new hero: asks whether a live project should be one of the featured tiles (and which one it replaces), sets where its tile leads (`heroLink`), and keeps the hero totals true (projects shipped, automated tests, recomputed from a per-project list).
