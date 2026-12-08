@@ -227,6 +227,34 @@ fabricApi { configureTests { createSourceSet = true; modId = "<modid>-test"; ena
 - Saving an entity: `TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess())`, `entity.saveWithoutId(out)`, `out.buildResult()`, then `newEntity.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag))`.
 - Other helpers: `helper.spawn`, `spawnWithNoFreeWill`, `succeedWhen(() -> ...)`, `assertItemEntityPresent(item, pos, radius)`, `assertValueEqual`, `absoluteVec`.
 
-## Still to fill in
+## Publishing to Modrinth (Minotaur)
 
-- Publishing with Minotaur (Modrinth).
+Checked with Minotaur 2.10.0 on Gradle 9.8 and Loom 1.19. Modrinth's Gradle plugin uploads the jar, the changelog and the dependencies, and can copy the README to the project page.
+
+```groovy
+plugins { id 'com.modrinth.minotaur' version '2.10.0' }
+
+modrinth {
+	token = providers.environmentVariable("MODRINTH_TOKEN")
+	projectId = "<slug>"                       // the project must exist on modrinth.com first
+	versionNumber = project.mod_version
+	versionType = "release"
+	uploadFile = jar                           // 26.x is unobfuscated: there is no remapJar
+	gameVersions = [project.minecraft_version]
+	loaders = ["fabric"]
+	dependencies { required.project "fabric-api" }
+	changelog = providers.provider { /* this version's section of CHANGELOG.md */ }
+	syncBodyFrom = providers.provider { file("README.md").text }  // used by modrinthSyncBody
+	debugMode = providers.gradleProperty("modrinthDryRun").isPresent()
+}
+tasks.matching { it.name in ["modrinth", "modrinthSyncBody"] }.configureEach {
+	notCompatibleWithConfigurationCache("Minotaur uses Task.project at execution time")
+}
+```
+
+- **Upload:** `MODRINTH_TOKEN=... ./gradlew modrinth`. **Page body:** `./gradlew modrinthSyncBody`. The `/release` skill runs both.
+- **Dry run:** `debugMode = true` prints the JSON it would send and uploads nothing. It still asks for a token, so give it a dummy one in dry-run mode: `modrinth.token = providers.environmentVariable("MODRINTH_TOKEN").orElse("dry-run")`. "Cannot find project with id" in a dry run only means the page doesn't exist yet, or is a draft the dummy token can't see.
+- **Configuration cache:** without `notCompatibleWithConfigurationCache`, `gradle.properties` with `org.gradle.configuration-cache=true` reports "invocation of 'Task.project' at execution time is unsupported".
+- **Token:** make it at modrinth.com → Settings → Personal access tokens, with scopes *Create versions*, *Write projects* and *Read projects*. Never commit it, and never paste it in a chat.
+- **Images in a README synced to Modrinth** need absolute URLs (`https://raw.githubusercontent.com/<owner>/<repo>/main/docs/x.png`). Relative paths only work on GitHub, and raw URLs only load once the repo is public.
+- A new project stays a **draft** until you click "Submit for review" on its page. Versions can be uploaded before that.

@@ -3,7 +3,8 @@
 ## [Unreleased]
 
 ### Added
-- **`fabric-modding` skill:** exact versions and checked code for Fabric mods on Minecraft 26.x (Mojang names, no mappings): Gradle and Loom setup, registering items, blocks, food, creative tabs and colour variants, data generation, entities (mob type, thrown projectiles, block entity renderers, game tests, spawns, variants saved with the world, render state, model and animation), running the game, and how to check an API against the real classes instead of guessing. Written while building the Puffcap mod.
+- **`release` skill:** releases a version end to end and publishes it: Modrinth through Minotaur for a Minecraft mod, npm, PyPI, or a GitHub release with the built file. Runs a dry run first, asks for the publish token in a private box, and stops for your OK before anything public.
+- **`fabric-modding` skill:** exact versions and checked code for Fabric mods on Minecraft 26.x (Mojang names, no mappings): Gradle and Loom setup, registering items, blocks, food, creative tabs and colour variants, data generation, entities (mob type, thrown projectiles, block entity renderers, game tests, spawns, variants saved with the world, render state, model and animation), publishing to Modrinth with Minotaur, running the game, and how to check an API against the real classes instead of guessing. Written while building the Puffcap mod.
 
 ## [0.5.1] - 2026-12-01
 
