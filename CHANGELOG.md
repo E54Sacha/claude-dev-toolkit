@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **`fabric-modding` skill:** exact versions and checked code for Fabric mods on Minecraft 26.x (Mojang names, no mappings): Gradle and Loom setup, registering items, blocks, food, creative tabs and colour variants, data generation, running the game, and how to check an API against the real classes instead of guessing. Written while building the Puffcap mod.
+
 ## [0.5.1] - 2026-12-01
 
 ### Changed
