@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-08
+
 ### Added
 - **`release` skill:** releases a version end to end and publishes it: Modrinth through Minotaur for a Minecraft mod, npm, PyPI, or a GitHub release with the built file. Runs a dry run first, asks for the publish token in a private box, and stops for your OK before anything public.
 - **`fabric-modding` skill:** exact versions and checked code for Fabric mods on Minecraft 26.x (Mojang names, no mappings): Gradle and Loom setup, registering items, blocks, food, creative tabs and colour variants, data generation, entities (mob type, thrown projectiles, block entity renderers, game tests, spawns, variants saved with the world, render state, model and animation), publishing to Modrinth with Minotaur, running the game, and how to check an API against the real classes instead of guessing. Written while building the Puffcap mod.
+- **`fabric-modding`, from the Puffcap retro:** every feature ends with a "Try it in game" list (where to find it, the exact command, what should happen); new textures are shown enlarged next to vanilla before they go in the game; a checked recipe to capture a GIF and screenshots (open straight into a world, scenes in a datapack, ffmpeg).
+
+### Changed
+- **`release` and `fabric-modding`:** a new Modrinth project needs its environment set on the version, the AI-generated content disclosure when Claude wrote much of it, and up to a week of review.
 
 ## [0.5.1] - 2026-12-01
 

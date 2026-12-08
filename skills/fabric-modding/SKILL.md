@@ -139,6 +139,39 @@ The first Gradle run downloads Minecraft into `~/.gradle/caches/fabric-loom/<ver
 
 Harmless log warnings in dev: `Class path entries reference missing files: …build\resources\client` (no client resources yet) and graphics-driver feature warnings.
 
+## Hand off: "Try it in game"
+
+Every time you add or change something the player can see (item, block, mob, recipe, effect), end your reply with a short **Try it in game** list. Don't wait to be asked "where do I find it?":
+
+1. How to start: `./gradlew runClient`, then *Singleplayer → Create New World*, Creative mode with cheats on (or the existing dev world).
+2. Where it is: the creative tab name, and the exact command: `/give @s <modid>:<item> 16`, `/summon <modid>:<mob>`, `/locate biome minecraft:dark_forest` then `/tp` to the coordinates for natural spawns.
+3. What to do: the recipe to craft (ingredients and shape), what to right-click, hit, throw or place.
+4. What should happen: the result the player should see ("glows at light 15", "mobs within 8 blocks glow for 10 s"), so they can tell a bug from a feature.
+
+## Textures: show them before the game
+
+Before a new texture goes into the game, show it to the user:
+
+1. Draw it (e.g. a Python + Pillow script in `tools/`, so all colour variants share one drawing).
+2. Make a **preview sheet**: each new texture enlarged 8× (`Image.resize(..., Image.NEAREST)`), next to the closest vanilla texture, unzipped from the client jar (`assets/minecraft/textures/item/red_mushroom.png`…, only for comparison, never copied into the mod). Put all colour variants on the same sheet. Save it in the scratchpad and show it with the image reader.
+3. Ask for a yes before running the game. A mod item must be **clearly different from vanilla at a glance** (shape, palette, details); "close to vanilla" means recognisably Minecraft-styled, not a recolour.
+
+## Capturing a GIF and screenshots (for the README and store page)
+
+Checked on Windows with the Puffcap mod (26.3).
+
+1. **Open straight into a world at a fixed size**: temporarily add to `build.gradle`, then remove it once the capture is done:
+   ```groovy
+   loom { runs { client { programArgs "--quickPlaySingleplayer", "New World", "--width", "1280", "--height", "720" } } }
+   ```
+2. **Set up scenes with a datapack, not typed commands**: `run/saves/<world>/datapacks/capture/pack.mcmeta` and `data/cap/function/<scene>.mcfunction`. Take the `pack_format` from the client jar's `version.json` (`pack_version.data_major`, 121 on 26.3). Run with `/reload`, then `/function cap:<scene>`. Delete the datapack afterwards.
+   - Build a flat stage at fixed coordinates far from water (`fill`), then `time set`, `weather clear`, `gamerule advance_time false`, `gamerule spawn_mobs false` (26.x renamed the gamerules to snake_case; the old `doDaylightCycle` names fail), and kill leftovers before each take (`kill @e[type=<modid>:<mob>]`, `kill @e[type=item]`).
+   - `/tp` there first: commands on unloaded chunks fail silently.
+   - Functions run with `/schedule` execute at the world spawn, so wrap distance selectors: `execute positioned <x> <y> <z> run kill @e[type=item,distance=..20]`.
+3. **Typing into the game from a script**: keys only reach the window in front. On Windows, focus it with PowerShell (send an Alt key press first, then `SetForegroundWindow` on the `javaw` window), then `SendKeys`. SendKeys treats `~ + ^ % ( ) { }` as special characters, which is one more reason to keep commands in the datapack and only type `/function cap:<scene>`.
+4. **Record**: `ffmpeg -f gdigrab -framerate 30 -i title="<exact window title>" -t 10 clip.mp4`. **GIF** under 1 MB: `ffmpeg -i clip.mp4 -vf "fps=15,scale=640:-1:flags=lanczos,palettegen" pal.png`, then `ffmpeg -i clip.mp4 -i pal.png -lavfi "fps=15,scale=640:-1:flags=lanczos[x];[x][1:v]paletteuse" out.gif`.
+5. **Screenshots**: F1 hides the HUD, F2 saves to `run/screenshots/`.
+
 ## Check, don't guess
 
 1. **Reference code on the same version:** `git clone --depth 1 https://github.com/FabricMC/fabric-docs`, then read `reference/latest/` (its `build.gradle` says which Minecraft version; on 2026-12-08 it was 26.3). It has working examples of items, blocks, entities with models and animations, datagen, game tests and more.
@@ -260,4 +293,4 @@ tasks.matching { it.name in ["modrinth", "modrinthSyncBody"] }.configureEach {
 - A new project stays a **draft** until you click "Submit for review" on its page. Versions can be uploaded before that.
 - **Creating the project from the API** works with the *Create projects* scope: `POST https://api.modrinth.com/v2/project`, multipart with `data` (JSON: `slug`, `title`, `description`, `body`, `categories`, `client_side`, `server_side`, `license_id`, `project_type: "mod"`, `initial_versions: []`, `is_draft: true`) and `icon` (PNG). Gallery: `POST /v2/project/<id>/gallery?ext=png&featured=true&title=...` with the raw image as the body.
 - **Don't test a token with `GET /v2/user`.** Without the *Read user data* scope, it answers `invalid_credentials`, the same as a fake token. Test it with the call you actually need.
-- **Submitting for review needs the project's "environment"** (the `select_environment` nag), and a token with only the scopes above can't set it: the v3 API refuses it. Pick *Client and server* on the website, then click *Submit for review*.
+- **Submitting for review needs the project's "environment"** (the `select_environment` nag), and a token with only the scopes above can't set it: the v3 API refuses it. Set it on the website, on the **version**: *Edit version → Metadata → Environment* (*Client and server*, required on both, for most mods). If Claude wrote much of the mod, turn on *Settings → Disclosures → Contains AI-generated content*. Then click *Submit for review* (review takes up to a week).
