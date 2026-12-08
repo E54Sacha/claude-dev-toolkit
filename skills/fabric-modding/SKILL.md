@@ -145,8 +145,42 @@ Harmless log warnings in dev: `Class path entries reference missing files: …bu
 
 Then compile. If it compiles and `runClient` logs no errors, add what you learned here.
 
+## Entities (a mob)
+
+Checked on the Puffcap mod (26.3). Main source set:
+
+```java
+public static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("puffcap"));
+public static final EntityType<PuffcapEntity> PUFFCAP = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
+        EntityType.Builder.<PuffcapEntity>of(PuffcapEntity::new, MobCategory.CREATURE)
+                .sized(0.6F, 0.75F).eyeHeight(0.45F).build(KEY));   // build() takes the key, not a string
+
+// in initialize():
+FabricDefaultAttributeRegistry.register(PUFFCAP, PuffcapEntity.createAttributes());   // Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8)...
+SpawnPlacements.register(PUFFCAP, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules);
+BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.DARK_FOREST), MobCategory.CREATURE, PUFFCAP, 10, 2, 4);
+```
+
+- **Spawn egg:** `new SpawnEggItem(props)` with `new Item.Properties().spawnEgg(PUFFCAP)`. Register the entity **before** the items (`ModEntities.initialize()` first). Add it to `CreativeModeTabs.SPAWN_EGGS` with `CreativeModeTabEvents.modifyOutputEvent`.
+- **Entity class:** extend `PathfinderMob` (or `Animal` if it breeds). Goals in `registerGoals()`: `FloatGoal`, `PanicGoal(this, 1.8)`, `WaterAvoidingRandomStrollGoal`, `LookAtPlayerGoal`, `RandomLookAroundGoal`.
+- **Variant synced to the client:** `EntityDataAccessor<Integer> COLOUR = SynchedEntityData.defineId(X.class, EntityDataSerializers.INT)`, `builder.define(COLOUR, ...)` in `defineSynchedData(SynchedEntityData.Builder)`.
+- **Saved with the world:** NBT is gone from the API. Use `addAdditionalSaveData(ValueOutput out)` → `out.putInt("Colour", id)` and `readAdditionalSaveData(ValueInput in)` → `in.getIntOr("Colour", default)`.
+- **Random variant at spawn:** override `finalizeSpawn(ServerLevelAccessor, DifficultyInstance, EntitySpawnReason, SpawnGroupData)`.
+- **Hurt reaction (server):** override `hurtServer(ServerLevel, DamageSource, float)`; `level.sendParticles(new DustParticleOptions(rgbInt, scale), ...)`. To trigger a client animation, `level.broadcastEntityEvent(this, (byte) 60)` and catch it in `handleEntityEvent(byte)` (pick an id vanilla doesn't use; call `super` otherwise).
+- **Drops per variant:** override `dropFromLootTable(ServerLevel, DamageSource, boolean)` and call the 4-argument overload with your `ResourceKey<LootTable>`. Generate the tables with `FabricEntityLootSubProvider` → `add(type, key, table)`; `ContextIntProviders.between(1, 2)` for counts.
+
+Client source set:
+
+```java
+ModelLayerRegistry.registerModelLayer(PuffcapModel.LAYER, PuffcapModel::createLayer);
+EntityRenderers.register(ModEntities.PUFFCAP, PuffcapRenderer::new);
+```
+
+- **Render state:** renderers no longer see the entity while drawing. `class XRenderState extends LivingEntityRenderState` holds what the model needs (variant, animation values). The renderer `extends MobRenderer<XEntity, XRenderState, XModel>` and overrides `createRenderState()`, `extractRenderState(entity, state, partialTick)` (copy fields, call `super`) and `getTextureLocation(state)`.
+- **Model:** `extends EntityModel<XRenderState>`, `static LayerDefinition createLayer()` built from `MeshDefinition` / `CubeListBuilder.create().texOffs(u, v).addBox(...)` / `PartPose.offset`, then `LayerDefinition.create(mesh, texW, texH)`. Animate in `setupAnim(state)`: call `super.setupAnim(state)` first (it resets poses), use `state.walkAnimationPos`, `state.walkAnimationSpeed`, `state.ageInTicks`; `ModelPart` has `xRot/yRot/zRot`, `y`, and `xScale/yScale/zScale` for squash.
+- **Blockbench:** a "Modded Entity" project uses the same boxes; you can write the `.bbmodel` JSON yourself from the Java boxes so the user can open and edit it.
+
 ## Still to fill in
 
-- Entities: type registration, attributes, renderer, model from Blockbench, spawn rules, spawn egg (`new Item.Properties().spawnEgg(type)` with `SpawnEggItem::new`), variants saved with the world.
 - Game tests: `fabricApi { configureTests { createSourceSet = true; modId = "<modid>-test"; eula = true } }`, `@GameTest` methods taking `GameTestHelper`, entrypoint `fabric-gametest` in `src/gametest/resources/fabric.mod.json`. `./gradlew build` runs server game tests.
 - Publishing with Minotaur (Modrinth).
