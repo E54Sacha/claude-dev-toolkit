@@ -28,6 +28,8 @@ Change these together, never one alone. Start a new mod by cloning `FabricMC/fab
 - **Every item and block needs its id set before it's built**: `properties.setId(key)`. Forgetting it crashes at startup.
 - `Item.Properties` (not Settings), `BlockBehaviour.Properties.of()` (not `AbstractBlock.Settings`).
 - Creative tabs: `net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder()` and `CreativeModeTabEvents`.
+- Renamed in 26.3: `PushReaction.DESTROY` is now `PushReaction.POPPED`; vanilla entity types moved from `EntityType.PIG` to `EntityTypes.PIG`.
+- `javap` on the raw jar shows many datagen helpers as private (`BlockModelGenerators.plainVariant`, `createBooleanModelDispatch`, `blockStateOutput`, `modelOutput`). Fabric API's access wideners make them public at compile time: use them.
 - Data generation lives in the **client** source set (model classes are client-only) but its entrypoint is declared in the main `fabric.mod.json`.
 
 ## Project layout
@@ -180,7 +182,51 @@ EntityRenderers.register(ModEntities.PUFFCAP, PuffcapRenderer::new);
 - **Model:** `extends EntityModel<XRenderState>`, `static LayerDefinition createLayer()` built from `MeshDefinition` / `CubeListBuilder.create().texOffs(u, v).addBox(...)` / `PartPose.offset`, then `LayerDefinition.create(mesh, texW, texH)`. Animate in `setupAnim(state)`: call `super.setupAnim(state)` first (it resets poses), use `state.walkAnimationPos`, `state.walkAnimationSpeed`, `state.ageInTicks`; `ModelPart` has `xRot/yRot/zRot`, `y`, and `xScale/yScale/zScale` for squash.
 - **Blockbench:** a "Modded Entity" project uses the same boxes; you can write the `.bbmodel` JSON yourself from the Java boxes so the user can open and edit it.
 
+## Block entities, renderers, projectiles, game tests
+
+Checked on the Puffcap mod (26.3).
+
+**Block entity type:** `Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, FabricBlockEntityTypeBuilder.create(MyBE::new, blocks...).build())`; register it after the blocks. The block `implements EntityBlock`; `newBlockEntity(pos, state)` may return `null` for states that don't need one (a lantern that only animates when hanging).
+
+**Block entity renderer (render-state API, like entities):**
+
+```java
+BlockEntityRenderers.register(MY_BE, MyRenderer::new);   // client initializer
+class MyRenderer implements BlockEntityRenderer<MyBE, MyState> {   // MyState extends BlockEntityRenderState (has lightCoords, blockPos)
+    MyRenderer(BlockEntityRendererProvider.Context ctx) { model = new MyModel(ctx.bakeLayer(MyModel.LAYER)); }
+    public MyState createRenderState() { return new MyState(); }
+    public void extractRenderState(MyBE be, MyState s, float partialTick, Vec3 cam, ModelFeatureRenderer.@Nullable CrumblingOverlay o) {
+        BlockEntityRenderer.super.extractRenderState(be, s, partialTick, cam, o);   // then copy what the model needs
+    }
+    public void submit(MyState s, PoseStack pose, SubmitNodeCollector queue, CameraRenderState cam) {
+        pose.pushPose(); pose.translate(0.5, 1.0, 0.5); pose.scale(-1, -1, 1);   // entity-model space: y down
+        model.setupAnim(s);
+        queue.submitModel(model, s, pose, model.renderType(textureId), s.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        pose.popPose();
+    }
+}
+```
+
+The model `extends Model<MyState>` with `super(root, RenderTypes::entityCutout)` and a `LayerDefinition` (register it with `ModelLayerRegistry`). Its texture uses the unfolded-box layout (`texOffs`), not the block model's per-face UVs, so draw a separate texture. If the block entity draws the block, make that state's JSON model empty (`"elements": []`, keep `particle`). Animate with `level.getGameTime() + partialTick`; `Mth.getSeed(pos)` gives each block its own phase.
+
+**Client particles from a block:** override `animateTick(state, level, pos, random)` and call `level.addParticle(...)`.
+
+**Thrown item:** the entity `extends ThrowableItemProjectile` (package `net.minecraft.world.entity.projectile.throwableitemprojectile`), with constructors `(EntityType, Level)`, `(Level, LivingEntity owner, ItemStack)`, `(Level, x, y, z, ItemStack)`, and overrides `getDefaultItem()` and `onHit` (act only if `level() instanceof ServerLevel`, then `discard()`). Type: `MobCategory.MISC`, `.sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)`. Renderer: `ThrownItemRenderer::new`. The item `implements ProjectileItem`: in `use`, `Projectile.spawnProjectileFromRotation(MyEntity::new, serverLevel, stack, player, 0F, 1.5F, 1F)`, then `stack.consume(1, player)`. `DispenserBlock.registerProjectileBehavior(item)` lets dispensers fire it. For a push, use `mob.push(x, y, z)` (`knockback` now needs a `DamageSource`). For effects, `mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks), source)`.
+
+**Game tests:**
+
+```groovy
+fabricApi { configureTests { createSourceSet = true; modId = "<modid>-test"; enableGameTests = true; enableClientGameTests = false; eula = true } }
+```
+
+- Put the code in `src/gametest/java` and list the classes under `"fabric-gametest"` in `src/gametest/resources/fabric.mod.json`.
+- Write `@GameTest public void name(GameTestHelper helper)` methods, using `net.fabricmc.fabric.api.gametest.v1.GameTest` (it has `maxTicks`, `structure` and other options).
+- **`./gradlew build` runs them** (task `runGameTest`), so CI fails when a test fails. The log names only the tests that fail: break one on purpose once to prove yours run.
+- The default structure is 8×8×8 of air with **no floor**: place one with `helper.setBlock(x, 0, z, Blocks.STONE)` before spawning mobs.
+- Recipes: `helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(w, h, stacks), level)`, then `.get().value().assemble(input)`.
+- Saving an entity: `TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess())`, `entity.saveWithoutId(out)`, `out.buildResult()`, then `newEntity.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag))`.
+- Other helpers: `helper.spawn`, `spawnWithNoFreeWill`, `succeedWhen(() -> ...)`, `assertItemEntityPresent(item, pos, radius)`, `assertValueEqual`, `absoluteVec`.
+
 ## Still to fill in
 
-- Game tests: `fabricApi { configureTests { createSourceSet = true; modId = "<modid>-test"; eula = true } }`, `@GameTest` methods taking `GameTestHelper`, entrypoint `fabric-gametest` in `src/gametest/resources/fabric.mod.json`. `./gradlew build` runs server game tests.
 - Publishing with Minotaur (Modrinth).
