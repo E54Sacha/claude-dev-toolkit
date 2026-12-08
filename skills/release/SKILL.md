@@ -80,7 +80,7 @@ gh release create vX.Y.Z <built file> --title "<Name> X.Y.Z" --notes-file <secti
 
 ## 10. Check it's live
 
-- Modrinth: `curl -s -A "release-check" https://api.modrinth.com/v2/project/<slug>/version` lists `X.Y.Z`. A new project stays **draft** until the user submits it for review on modrinth.com (Settings → "Submit for review"); say so if `status` isn't `approved`.
+- Modrinth: `curl -s -A "release-check" https://api.modrinth.com/v2/project/<slug>/version` lists `X.Y.Z` (a draft project's versions are hidden without a token). A new project stays **draft** until the user picks its environment (*Client and server* for most mods) and clicks "Submit for review" on modrinth.com; say so if `status` isn't `approved`. Until it's approved, link the GitHub release as the download.
 - npm / PyPI: `npm view <name> version`, the PyPI page.
 - GitHub: `gh release view vX.Y.Z`.
 
